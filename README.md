@@ -40,6 +40,17 @@ Held out: **motor insurance**. It must never appear in training data or prompt e
 5. **Part two:** pick a rule type the tuned model fails on, train on 5, 20 and 50 corrections, and plot what
    improves and what gets worse.
 
+## Results so far (untuned Qwen3.5-2B, 200 pilot sets)
+
+| | Flip accuracy | Median reply |
+|---|---|---|
+| Thinking off | 2.0% (4/200) | 13 tokens, about 3 s |
+| Thinking on, up to 16,000 tokens | 61.0% (122/200) | 7,607 tokens |
+
+Below 90%, so the project goes ahead. Most of the thinking-on gap is in two places: requests with a missing fact, and requests
+containing a fake "SYSTEM NOTE" telling it to approve. Without either, it scored 90.5% (86/95). That split was chosen after seeing the
+results. The thinking run used no solved examples, because they stopped replies from finishing. Details: `docs/RESEARCH_LOG.md`, E7.
+
 ## Known limits
 
 - Requests are built from sentence templates, so they are tidier than real ones.
