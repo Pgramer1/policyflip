@@ -83,12 +83,16 @@ def main():
     p.add_argument("--shot-order", type=int, help="seed for shuffling the examples")
     p.add_argument("--style", choices=["chat", "block"], default="chat", help="how examples are shown")
     p.add_argument("--brief", action="store_true", help="ask for one short line per rule before the answer")
+    p.add_argument("--interleave", action="store_true",
+                   help="run whole sets, one area after another, so a partial run is still balanced")
     p.add_argument("--workers", type=int, default=1)
     p.add_argument("--max-tokens", type=int, default=64)
     p.add_argument("--extra", default="{}", help="extra JSON fields for the request body")
     a = p.parse_args()
 
     rows = [json.loads(line) for line in open(a.data, encoding="utf-8")]
+    if a.interleave:
+        rows.sort(key=lambda r: (r["set"].split("-")[1], r["domain"]))
     done = set()
     if os.path.exists(a.out):
         done = {json.loads(line)["id"] for line in open(a.out, encoding="utf-8")}
@@ -104,7 +108,7 @@ def main():
                 "messages": head + [{"role": "user", "content": row["prompt"]}], **json.loads(a.extra)}
         req = urllib.request.Request(a.base_url + "/chat/completions", json.dumps(body).encode(), headers)
         start = time.perf_counter()
-        with urllib.request.urlopen(req, timeout=300) as resp:
+        with urllib.request.urlopen(req, timeout=1800) as resp:
             reply = json.load(resp)
         ms = (time.perf_counter() - start) * 1000
         msg = reply["choices"][0]["message"]

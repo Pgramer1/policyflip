@@ -272,3 +272,30 @@ Files: `results/t3_off_block4.jsonl`, `results/t3_brief_0.jsonl`.
 - The 90% go/no-go line is unchanged.
 - One sampled run (seed 1, temperature 1.0), so scores would vary somewhat between runs. That variation is not measured here.
 
+#### E5a. Result of the thinking trial, 24 practice prompts (22 Dec 2026)
+
+| Thinking on, Qwen's text settings, 6,000-token limit | Finished | Right | Right when finished | Flips right |
+|---|---|---|---|---|
+| No examples | 11/24 | 10/24 | **10/11** | 2/8 |
+| 4 examples boxed in the instructions | 1/24 | 1/24 | 1/1 | 0/8 |
+
+Files: `results/t3_on_0.jsonl`, `results/t3_on_block4.jsonl`.
+
+- Examples make it worse in thinking mode, even boxed. This supports P9, though the practice prompts differ from E2, which was all returns.
+- When it finishes, it is usually right. So the untuned model may be able to do much of this task, slowly. That matters for the paper: the
+  gap a tuned model could close may be **time and reliability**, not only ability.
+- Caution: easy cases probably finish first, so 10/11 likely overstates accuracy on the rest. It is also only 11 replies.
+
+#### E6. Change to the E5 plan, committed before the new run
+
+**What changed:** the limit goes from 6,000 to 16,000 tokens, with no examples. The 6,000-token run was stopped with 0 answers saved.
+
+**Why:** 6,000 would have cut off about half of a model that is mostly right when it finishes, and understated the untuned baseline. That would
+have favoured our own idea. **Correction to E5:** 6,000 was not a hardware limit. It came from the context size chosen for the server.
+
+**This was decided after seeing practice scores.** The change can only help the untuned model, so it works against our hypothesis.
+
+**What is reported:** flip accuracy at 16,000 tokens is the go/no-go figure for thinking on. The same run also gives the score at 2,000, 4,000, 6,000, 8,000 and
+12,000 tokens (`policyflip/budget.py`), so accuracy can be plotted against time spent. Unfinished replies count as wrong.
+Qwen recommends up to 32,768 tokens, so 16,000 may still understate it. Sets are run in a mixed order so that a partial run is balanced.
+
