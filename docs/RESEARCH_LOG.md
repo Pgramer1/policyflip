@@ -299,3 +299,6 @@ have favoured our own idea. **Correction to E5:** 6,000 was not a hardware limit
 12,000 tokens (`policyflip/budget.py`), so accuracy can be plotted against time spent. Unfinished replies count as wrong.
 Qwen recommends up to 32,768 tokens, so 16,000 may still understate it. Sets are run in a mixed order so that a partial run is balanced.
 
+Speed check before E6 (`scripts/speed_test.py`, one short run each): 149 tokens/s with 4 replies at once and 149 with 8. With 8, about 20% of the
+model spilled onto the CPU, so 4 is used. At that speed the full run takes at most about 18 hours.
+
