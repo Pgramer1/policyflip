@@ -1,0 +1,58 @@
+# PolicyFlip
+
+Can a small model follow the rulebook it is given, even when one line changes and the right answer flips?
+
+The model reads a short rulebook and a messy request (some of it in Hinglish), then replies with a decision
+(`approve`, `deny`, `escalate` or `ask`) and the rule that decided it.
+
+## How the test works
+
+Each set is one request with three rulebooks:
+
+| Version | Edit | Correct answer |
+|---|---|---|
+| base | none | A |
+| flip | one line | changes to B |
+| control | one line | stays A |
+
+**Flip accuracy** is the main score: a set counts only if base *and* flip are both right. Always giving the same
+answer, or ignoring the edit, scores 0%. **Strict accuracy** also needs the control right, which catches a
+model that changes its mind whenever the text changes.
+
+Labels come from code (`policyflip/engine.py`), not from an LLM.
+
+## Areas
+
+Training: store returns, expense claims, train-ticket refunds.
+Held out: **motor insurance**. It must never appear in training data or prompt examples.
+
+## Decided before any model was run
+
+1. **Go/no-go:** run untuned Qwen3.5-2B on the 200 pilot sets, with 4 solved examples in the prompt, once with
+   thinking off and once with it on. If the better run reaches **90% flip accuracy**, prompting is enough and
+   the idea changes. If only the thinking run does, the question becomes whether tuning can match it without
+   the extra time.
+2. **Models to compare:** untuned 2B, LoRA trained on one fixed rulebook per area, LoRA trained on many
+   rulebooks, and one large API model.
+3. **Final test:** new sets from an unused seed, plus requests written by hand. The pilot is not the final test.
+4. **Reported whatever the result:** flip and strict accuracy with 95% ranges, wrong approvals, time per
+   decision, and insurance separately from the other areas.
+5. **Part two:** pick a rule type the tuned model fails on, train on 5, 20 and 50 corrections, and plot what
+   improves and what gets worse.
+
+## Known limits
+
+- Requests are built from sentence templates, so they are tidier than real ones.
+- Every number is stated directly. The model never has to work out a date or a total.
+- The rulebooks are invented and are not any real company's policy.
+
+## Commands
+
+```
+python -m policyflip.generate --per-domain 50 --seed 7 --out data/pilot.jsonl
+python -m policyflip.run_model --model qwen3.5:2b-bf16 --shots 4 --out results/untuned.jsonl --extra '{"reasoning_effort":"none"}'
+python -m policyflip.score results/untuned.jsonl
+python -m unittest
+```
+
+Standard library only so far.

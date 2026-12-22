@@ -1,0 +1,251 @@
+# PolicyFlip research log
+
+A running record for the paper: what was done, why, what else was considered, what went wrong and what came out.
+
+**How to keep it honest**
+- Add entries, don't rewrite them. If something turns out wrong, add a correction that points back to it.
+- Write the plan and pass/fail line before a run, and the result after it, good or bad.
+- Every number names the file it came from.
+- "Not checked" is a valid entry. A guess written as a fact is not.
+
+**Who did what.** The project idea was chosen by Devansh from options proposed by Claude (an AI assistant). The code,
+templates, tests and this log were drafted by Claude at Devansh's direction. Most venues ask authors to disclose this
+kind of help, so check the rules of the target venue before submitting.
+
+---
+
+## 1. Decisions
+
+| ID | Decision | Alternatives considered | Why | Outcome so far |
+|---|---|---|---|---|
+| D1 | Study rule following when a rulebook changes | Scam-call warning; training agents to undo mistakes; learning from corrections; calibrated confidence; catching false claims; Hinglish support agent; fine-tuned draft model for faster serving | Labels can be computed exactly. Scam calls already have a shipped product and datasets, and undo has PALADIN. Learning from corrections was kept as part two | Open |
+| D2 | Cover four areas, not just refunds | Refund-only support agent | A whole area can be held out, which separates reading rules from memorising refunds | Open |
+| D3 | Hold out motor insurance completely | Hold out only new numbers or rule types | A harder and clearer test of transfer | Open |
+| D4 | Labels come from code | LLM-written labels; hand labels | Exact, free and repeatable. Cost: rulebooks are limited to what the code can express | Held up in testing (section 3) |
+| D5 | Main score is flip accuracy: base and flip both right | Plain accuracy | A model that ignores the edit gets 66.7% plain accuracy but 0% flip accuracy (`tests/test_scoring.py`) | In use |
+| D6 | Add a control edit that changes a line but not the answer | Pairs only | Without it, a model that changes its answer whenever the text changes looks perfect | In use |
+| D7 | Four answers, including `ask` | Approve/deny only | Real requests leave facts out. `ask` is right only when the missing fact could change the answer | In use |
+| D8 | Deny beats escalate, stated in the prompt | First matching rule wins; leave it unstated | Unstated precedence would make some labels a matter of opinion | In use |
+| D9 | Balance the four answers, and all 12 base-to-flip changes | Sample naturally | Stops one common answer from scoring well | 15 to 19 of each change in the 200 pilot sets |
+| D10 | Start from Qwen3.5-2B | 0.8B, 4B | Unsloth lists about 5 GB for LoRA on 2B, 3 GB on 0.8B and 10 GB on 4B. The GPU has 8 GB | Open |
+| D11 | Plan on 16-bit LoRA, not 4-bit QLoRA | QLoRA | Unsloth advises against 4-bit training for Qwen3.5 | Open |
+| D12 | Run the untuned model in 16-bit too | Smaller 8-bit or 4-bit build | Otherwise a gain from tuning could be confused with loss from compression | In use |
+| D13 | Show the untuned model 4 solved examples | No examples | A weak baseline would make tuning look better than it is | In use |
+| D14 | One runner for any OpenAI-style endpoint | `transformers` directly | The same code covers Ollama, vLLM and hosted models, so models are compared the same way | In use |
+
+## 2. Rules fixed before any model was run
+
+- **Go/no-go:** untuned Qwen3.5-2B, 200 pilot sets, 4 examples, once with thinking off and once on. If the better run
+  reaches 90% flip accuracy, prompting is enough and the idea changes. If only the thinking run does, the question
+  becomes whether tuning can match it without the extra time.
+- A missing, cut-off or unreadable reply counts as wrong.
+- The pilot set guides decisions, so it is not the final test. The final test uses an unused seed plus handwritten requests.
+
+## 3. Problems and fixes
+
+| ID | Problem | How it was found | Fix | Effect on results |
+|---|---|---|---|---|
+| P1 | Only 4 of 200 sets went from `approve` to `ask` | Counting changes in the first build | Hide a random fact in 35% of the sets that don't start as `ask` | 17 after the fix. Before any model run |
+| P2 | "More than 0 earlier claims" read oddly | Reading samples | Removed 0 as a limit | None. Before any model run |
+| P3 | A filler line said the food was bad, which clashes with claims for software | Re-reading the templates | Replaced the line | None. Before any model run |
+| P4 | First test run executed 0 tests | Output said "NO TESTS RAN" | Made `tests` a package | None |
+| P5 | The independent checker misread some rules and numbers (three separate parsing bugs) | It crashed on ambiguous text such as "Returns of items bought on sale" | Match only real category names, exact action phrases and digits | None. The bugs were in the checker and no label changed |
+
+**Are the labels right?** A second solver reads only the printed prompt and shares no decision code with the first. It
+agreed on all 1,800 prompts tested (600 sets, seed 99). Four bugs were then put into copies of the engine on purpose
+(limit off by one, wrong precedence, exceptions ignored, never `ask`) and all four were caught.
+Limit of this check: both solvers share the same reading of the rules, so it cannot show that a person would agree.
+A human check on a sample is still to do.
+
+## 4. Related work
+
+| Work | How it was read | What it does | How PolicyFlip differs |
+|---|---|---|---|
+| [Can a Cacheable Decision Model Follow Rules?](https://arxiv.org/html/2609.37832) (Rajput, Chauhan, Kosaraju, Sept 2026) | Full text, through a summary by an AI reader | Trains a Qwen3-4B scorer that ranks given actions, on pairs where the **situation** changes and the rule stays fixed. Labels come from code. 98.7% of pairs both right, against 30% before. Its synthetic training gave no convincing gain on real rules | We edit the **rule** and keep the situation fixed. It names that edit as a key control it did not run. It reports no generative model, control edit, missing facts or rule citation |
+| [RuleBench](https://arxiv.org/abs/2407.08440) | Search summary only | Tests LLMs under normal and counterfactual rules, and finds them worse under counterfactual ones. Reportedly fine-tunes on synthetic rules (IRFT) | **Must be read in full.** It is the biggest threat to a novelty claim |
+| [JourneyBench](https://arxiv.org/abs/2601.00596) | Abstract | Tests support agents on multi-step policies | No fine-tuning mentioned |
+| [Reason Less, Verify More](https://huggingface.co/papers/2607.07405) | Full text, through a summary by an AI reader | Blocks forbidden actions with code checks at run time | No model is trained |
+| [PALADIN](https://arxiv.org/abs/2509.25238) | Search summary only | LoRA training on deliberately broken tool calls | About recovery, not changed rules |
+
+Still to search: contrast sets, reasoning with exceptions, and rule-following fine-tuning since 2025.
+
+**Safe claim for now:** "We found no work that fine-tunes a small generative model on one-line rulebook edits and scores
+it with matched control edits." Not safe: "the first to study counterfactual rules". RuleBench already does.
+
+**Lesson from the closest paper:** gains on template-made rules did not carry over to real ones. PolicyFlip is also
+template-made, so handwritten and real-style rulebooks belong in the final test.
+
+**Correction (22 Dec 2026):** when the project was first pitched, this paper was described as training on "similar
+flipped pairs". That was from a search summary. The full text shows it flips the situation, not the rule.
+
+## 5. Threats to validity
+
+- Requests come from sentence templates and are tidier than real ones.
+- The rulebooks are invented.
+- Numbers are always stated directly, so no date or sum has to be worked out.
+- Training and test areas share the same rule logic and action phrases. Doing well on insurance would show transfer to
+  new content, not to new kinds of logic.
+- The Hinglish lines were written by an AI and have not been checked by a fluent speaker.
+
+## 6. Experiments
+
+Setup: Windows 11, RTX 4060 Laptop GPU (8 GB), driver 581.86, 23.7 GB RAM, Python 3.14.8, Ollama 0.40.22.
+
+### E0. Runner smoke test (22 Dec 2026)
+
+24 prompts on `qwen2.5:3b` (4-bit), 4 examples. Every reply was usable. Used only to check the runner, so the scores are not reported.
+
+**Correction:** an earlier check found no models on this machine. Ollama was not running at the time. `qwen2.5:3b` and
+`llama3.1:8b` were already installed.
+
+**D15, added after the plan was fixed:** run both of them as extra comparisons. They are not part of the go/no-go. They are
+4-bit builds, so they are not a clean size comparison with the 16-bit 2B model.
+
+### E1. Go/no-go run of untuned Qwen3.5-2B
+
+Pilot data: `data/pilot.jsonl`, sha256 `cc28bc072f5a01e3135cb820b4b3f66f0c41414fd697d7f6abec89e2550179fe`.
+Temperature 0. The plan and pass/fail line are in section 2.
+
+### Related work update: RuleBench read (22 Dec 2026)
+
+Read in full from the arXiv HTML (v4), through a summary by an AI reader. This replaces the "search summary only" entry in section 4.
+
+- Its counterfactual rules replace the answer and the rule's conclusion with a random wrong answer. No pair scoring or
+  control edit is reported, and exceptions, precedence between rules, missing facts and rule citation are not covered.
+- Its fine-tuning (IRFT) trains Llama-2-7b-chat on synthetic string rules and improves all six of its test sets, for
+  example 79.64 to 87.83 on ULogic.
+- **What this means for us:** "fine-tuning on synthetic rules transfers to other areas" is already published. Our claim must
+  rest on one-line rule edits scored as pairs, control edits, rules that interact, `ask`, and a small model. IRFT has to be cited
+  as the closest fine-tuning result.
+- It cites "Can LLMs Follow Simple Rules?" and "Can LLMs Reason with Rules?", which are both still to read.
+
+**P6, found before the run:** Ollama's defaults for this model are presence penalty 1.5, temperature 1, top_k 20 and top_p 0.95.
+A presence penalty discourages words that already appeared, which could hurt a model that must repeat rule numbers and fixed
+answer words. Fix: set presence penalty and temperature to 0 for every model. How much the penalty would have changed the score was not measured.
+
+#### E1a. Extra comparison: `qwen2.5:3b`, 4-bit, untuned, 4 examples (22 Dec 2026)
+
+File: `results/qwen2.5-3b-q4_shots4.jsonl`. This model's Ollama build lists no default sampling settings, so P6 does not
+apply. The run predates saving a settings file next to each result: temperature 0, 64 reply tokens, 4 requests at a time.
+
+| Measure | Result | 95% range |
+|---|---|---|
+| Flip accuracy | 6.0% (12/200) | 3 to 10% |
+| Strict accuracy | 5.0% (10/200) | 3 to 9% |
+| Single-answer accuracy | 38.2% (229/600) | 34 to 42% |
+| Approved when it should not | 20.6% (92/446) | 17 to 25% |
+| Unusable replies | 0% (0/600) | 0 to 1% |
+
+- On 75.5% of pairs (151/200) it gave the same answer before and after the rule changed.
+- It leans on `escalate` and almost never chooses `ask`: right on 8 of the 144 prompts where `ask` was correct.
+- Single-answer accuracy (38.2%) hides how weak it is on flips (6.0%), which supports decision D5.
+- Prompts from one set share a request, so the 600 answers are not independent and the single-answer ranges are too narrow.
+  The flip ranges treat each set as one unit and don't have this problem.
+- The recorded time per decision (median 2,778 ms) is with 4 requests at once. It is not a single-request speed, so don't quote it as one.
+
+#### E1b. Settings for the go/no-go runs, fixed before the trial output was read (22 Dec 2026)
+
+`qwen3.5:2b-bf16`, 4 examples, temperature 0, presence penalty 0, 4 requests at a time, 8,192-token context.
+Thinking off: up to 64 reply tokens. Thinking on: up to 4,096 tokens including the reasoning. The full run starts only if a 24-prompt trial has
+at most 2 unusable and 2 cut-off replies, so that a setup fault is not mistaken for a weak model.
+
+#### E1c. Trial of Qwen3.5-2B, 24 prompts per mode (22 Dec 2026)
+
+Files: `results/smoke_qwen3.5_none.jsonl`, `results/smoke_qwen3.5_high.jsonl`.
+
+- **Thinking off:** 0/24 unusable, so the full run started.
+- **Thinking on:** 24/24 cut off at 4,096 tokens with no answer, so the check blocked the full run.
+
+**P7. Thinking never finished.** The saved reasoning shows loops: it often works through the rules sensibly, then repeats the
+same lines. In 23 of 24 replies the last 60 characters had already appeared at least 5 times. Suspected cause: our own
+settings, temperature 0 and no presence penalty (P6). Not yet confirmed. Counting these as the model's failures would have
+made the untuned baseline look far worse than it may be.
+
+**P7, cause.** Qwen's model card says the 2B model "is more prone to entering thinking loops". For thinking on text it
+recommends temperature 1.0, top_p 0.95 and presence penalty 1.5, and an output length of 32,768 tokens. We used temperature 0,
+no penalty and 4,096 tokens. **Correction to P6:** removing the penalty was a mistake for thinking mode. It stays off for
+thinking-off runs, whose replies are about 13 tokens.
+
+**D16. How the thinking settings get chosen, written before the trial.**
+- Use 24 practice prompts from `data/dev.jsonl` (seed 500, no insurance, no overlap with the pilot).
+- Compare Qwen's text settings with its "precise coding" settings (temperature 0.6, no penalty), with up to 6,000 tokens.
+- Pick the one that finishes most often, then the shorter one. Accuracy is not looked at, so the test is not tuned on.
+- If the winner still fails to finish more than 10% of the time, raise the token limit before the full run.
+- Also run Qwen's settings with thinking off, to check that our temperature-0 baseline isn't unfairly weak.
+- Alternatives rejected: counting loops as wrong answers (unfair to the model), and dropping thinking mode (removes the strongest
+  untuned baseline and breaks the plan in section 2).
+
+**Changes the plan:** the full thinking run waits for this trial. Everything else in section 2 stays.
+
+#### E1d. Go/no-go, thinking off: untuned Qwen3.5-2B, 16-bit, 4 examples (22 Dec 2026)
+
+File: `results/qwen3.5-2b-bf16_shots4_think-off.jsonl`, settings in the matching `.config.json`.
+
+| Measure | Result | 95% range |
+|---|---|---|
+| Flip accuracy | 2.0% (4/200) | 1 to 5% |
+| Strict accuracy | 1.5% (3/200) | 1 to 4% |
+| Single-answer accuracy | 29.7% (178/600) | 26 to 33% |
+| Approved when it should not | 0% (0/446) | 0 to 1% |
+| Unusable replies | 0% (0/600) | 0 to 1% |
+
+Same answer before and after the rule changed: 88.0% of pairs (176/200).
+
+**P8. It never answers `approve`** (0 of 600, though 154 should be). So "0% wrong approvals" is not good judgement, because it
+never approves anything. This may be a real weakness or a side effect of the prompt, so this result is **provisional**.
+
+**D17. Checking that the baseline is fair, written before the check.** On practice prompts only, thinking off: 0, 4 and 8
+examples, with the examples in different orders, plus 8 very easy one-rule prompts (`data/easy8.jsonl`). If another prompt clearly beats the
+current one on practice flips, it is run on the pilot as well and **both** results are reported. The untuned model should get
+its best reasonable prompt, or any gain from tuning is overstated.
+
+#### E2. Thinking settings trial, 24 practice prompts, all store returns (22 Dec 2026)
+
+| Settings | Finished | Usable | Median tokens |
+|---|---|---|---|
+| Thinking on, Qwen text (temp 1.0, penalty 1.5) | 5/24 | 5/24 | 6,000 (limit) |
+| Thinking on, Qwen precise (temp 0.6, no penalty) | 1/24 | 1/24 | 6,000 (limit) |
+| Thinking off, Qwen text (temp 1.0, penalty 2.0) | 15/24 | 2/24 | 16 |
+| Thinking off, ours (temp 0, no penalty) | 24/24 | 24/24 | 13 |
+
+Files: `results/dev24_*.jsonl`. Qwen's text settings win for thinking. With thinking off, Qwen's own settings broke the JSON reply in most
+cases, so our temperature-0 setting is kept for that mode.
+
+**P9. The model re-argues the examples.** Exact looping is much rarer with Qwen's settings, but most replies still don't finish. In the
+reply read closely, the model treats the 4 solved examples as its own earlier answers and keeps going back to them ("why did I output
+escalate for Turn 3?"). They were sent as earlier chat turns. How common this is across replies was not counted.
+
+**D18. Departs from D16.** D16 said to raise the token limit if too few replies finished. Instead, first change how examples are
+shown. Reason: P9 suggests more room would mostly feed the problem, and a full run would take over 12 hours. Practice trial:
+thinking with no examples, thinking with examples boxed inside the instructions, thinking off with boxed examples, and thinking off with one short line of working
+per rule. Thinking on is still chosen by how often it finishes. For thinking off, D17 applies: best practice flip accuracy.
+
+#### E3. Is "never approves" caused by the prompt? Thinking off, practice prompts (22 Dec 2026)
+
+Files: `results/check_*.jsonl`. Each practice run has 72 prompts (24 sets), of which 18 should be approved.
+
+| Prompt | Right | Flips right | Correct approvals |
+|---|---|---|---|
+| No examples | 21/72 | 2/24 | 0/18 |
+| 4 examples (the pilot prompt) | 24/72 | 0/24 | 0/18 |
+| 4 examples, order A | 22/72 | 0/24 | 0/18 |
+| 4 examples, order B | 26/72 | 1/24 | 0/18 |
+| 8 examples | 22/72 | 0/24 | 0/18 |
+| 8 examples, order A | 24/72 | 0/24 | 0/18 |
+
+On 8 very easy one-rule prompts it got 4 right with no examples and 5 with 4 examples. With no examples, it gave the rule's own action on
+7 of 8, whether or not the rule applied. For example, it refused a return after 2 days under a 30-day limit.
+
+**Outcome of P8:** number and order of examples do not explain it. When it has to answer directly, the model seems to repeat what
+a rule says instead of checking whether the rule applies. This is a reading of a few examples, not a tested claim. Still
+open: whether boxed examples or brief working fix it (trial running), and whether other wording of the instructions would.
+
+### Project housekeeping (22 Dec 2026)
+
+- Moved to its own folder and git repository. Everything above happened **before the first commit**, so git cannot prove the order of
+  plans and results up to here. From now on, plans are committed before the runs they describe.
+- Early runs were launched from a temporary folder. Their settings are in the `.config.json` file next to each result, except
+  `qwen2.5-3b-q4_shots4.jsonl` (see E1a).
+- Added `human_check/sheet.md`: 40 fresh cases (seed 2024), 10 per answer and 10 per area, for a person to label without seeing the key.
+  This tests what P5 could not: whether a person reads the rules the way the code does. Its insurance cases are for checking labels only.
+

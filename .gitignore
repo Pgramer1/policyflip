@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+*.log
+.venv/
+.env
+
+# Model weights and checkpoints stay out of git
+models/
+checkpoints/
+*.safetensors
+*.gguf
+
+# Answer key: look only after filling in the sheet
+human_check/key.json
