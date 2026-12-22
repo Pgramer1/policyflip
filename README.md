@@ -50,7 +50,7 @@ Held out: **motor insurance**. It must never appear in training data or prompt e
 
 ```
 python -m policyflip.generate --per-domain 50 --seed 7 --out data/pilot.jsonl
-python -m policyflip.run_model --model qwen3.5:2b-bf16 --shots 4 --out results/untuned.jsonl --extra '{"reasoning_effort":"none"}'
+python -m policyflip.run_model --model qwen3.5:2b-bf16 --shots 4 --out results/untuned.jsonl --extra '{"reasoning_effort":"none","presence_penalty":0}'
 python -m policyflip.score results/untuned.jsonl
 python -m unittest
 ```

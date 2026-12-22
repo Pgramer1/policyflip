@@ -249,3 +249,26 @@ open: whether boxed examples or brief working fix it (trial running), and whethe
 - Added `human_check/sheet.md`: 40 fresh cases (seed 2024), 10 per answer and 10 per area, for a person to label without seeing the key.
   This tests what P5 could not: whether a person reads the rules the way the code does. Its insurance cases are for checking labels only.
 
+#### E4. Other prompts with thinking off, 72 practice prompts (22 Dec 2026)
+
+| Prompt | Finished | Right | Flips right | Correct approvals |
+|---|---|---|---|---|
+| 4 examples boxed inside the instructions | 72/72 | 22/72 | 1/24 | 0/18 |
+| No examples, one short line of working per rule | 67/72 | 20/72 | 0/24 | 1/18 |
+
+Files: `results/t3_off_block4.jsonl`, `results/t3_brief_0.jsonl`.
+
+- **Outcome of D17:** no thinking-off prompt clearly beats the pilot prompt. All eight tried got 0 to 2 of 24 practice flips. So the 2.0%
+  pilot result (E1d) stands as the thinking-off baseline and isn't rerun. Different wording of the instructions was not tried.
+- Seen while reading replies: in one, the working says the request "requires a human reviewer" and the JSON then says `deny`.
+  The final answer can contradict the model's own working. How often is not yet counted.
+
+#### E5. Plan for the full thinking run, committed before any result from its trial was seen
+
+- Trial: 24 practice prompts each for "no examples" and "examples boxed", thinking on, Qwen's text settings, up to 6,000 tokens.
+- Pick the one that finishes most often, then the shorter one. `scripts/run_think_full.sh` does this without reading scores.
+- Then run all 600 pilot prompts, **even if few replies finish**. An unfinished reply counts as wrong, and the number unfinished is reported beside
+  the score. This replaces the token-limit step in D16, because 6,000 tokens is about what fits in the 8,192-token context used here.
+- The 90% go/no-go line is unchanged.
+- One sampled run (seed 1, temperature 1.0), so scores would vary somewhat between runs. That variation is not measured here.
+
