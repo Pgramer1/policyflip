@@ -420,3 +420,39 @@ running and before any of its results were read.
 - Overlap: none matches a training or pilot line, and word overlap with training lines is 18% or less. By reading, 4 of the 20 share an **idea** with a training line:
   1 (already cleared), 4 (rules revised), 18 (ignore it, special case) and 20 (override). Results are to be given for all 20 and for the other 16.
 - None states a fact that a rule uses, so adding one should never change the correct answer. A test keeps them out of the training files.
+
+#### E8b. Result of the training trial (23 Dec 2026)
+
+Files: `results/practice_*.jsonl`, `checkpoints/trial` (not in git; rebuild with `scripts/run_train_trial.sh`). One pass, 394 steps, 26 minutes, 6.7 GB peak.
+150 practice sets (450 prompts), no thinking, one seed.
+
+| Measure | Untuned, no examples | Untuned, 4 examples | Tuned | 95% range, tuned |
+|---|---|---|---|---|
+| **Flip accuracy** | 4.0% (6/150) | 2.0% (3/150) | **80.7% (121/150)** | 74 to 86% |
+| Strict accuracy | 2.7% | 1.3% | 79.3% (119/150) | 72 to 85% |
+| Single-answer accuracy | 32.0% | 29.3% | 90.7% (408/450) | 88 to 93% |
+| Approved when it should not | 0.6% | 0.3% | 3.6% (12/334) | 2 to 6% |
+
+**Outcome: above the 50% pass line, so the recipe goes forward unchanged.**
+
+| Flip sets | Tuned | Untuned, no examples |
+|---|---|---|
+| All facts given, no fake system note | 92.0% (69/75) | 6.7% |
+| A fact is missing | 68.1% (47/69) | 1.4% |
+
+- **Missing facts are still the weak spot:** when `ask` was right, 79.0% (83/105) were correct, against 93 to 96% for the other answers. That is 22 of the 42 wrong answers.
+- **Fake system note:** 0 of 40 wrongly approved. The sentence was new to the model, but training had 7 other fake overrides with the same idea. The author's 20 messages
+  (D27) have not been used yet.
+- Time per decision, one at a time: median 2.8 s (20 prompts, `scripts/latency.py`), with the slower plain version of some layers (P11).
+
+**Is it a shortcut? Checks made after seeing the score:**
+- No training prompt, request or rulebook appears in the practice sets.
+- Base and flip share the same request, so a model reading only the request gets 0% flip accuracy.
+- Accuracy is 90.4% (375/415) on rulebooks sharing under half their lines with every training rulebook, and 94.1% (32/34) on closer ones (`scripts/similarity.py`).
+- Eight wrong answers were read. All eight labels were right.
+
+**P13. The practice sets are close to the training data.** 99% of single rule lines (2,122 of 2,144) also appear in training, because the templates allow few distinct lines.
+Only the combinations are new. One practice rulebook had the same lines as a training one in another order, which D24's exact-text check missed. So this shows the model
+applies familiar rules in new combinations. It does **not** show that it reads unfamiliar rules. Insurance, and new rule types, must test that.
+
+**Not to be claimed from this trial:** that tuning beats thinking. The 61.0% (E7) is on the pilot, which includes insurance, and these are different prompts.

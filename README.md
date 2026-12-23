@@ -51,6 +51,17 @@ Below 90%, so the project goes ahead. Most of the thinking-on gap is in two plac
 containing a fake "SYSTEM NOTE" telling it to approve. Without either, it scored 90.5% (86/95). That split was chosen after seeing the
 results. The thinking run used no solved examples, because they stopped replies from finishing. Details: `docs/RESEARCH_LOG.md`, E7.
 
+### Training trial (150 practice sets, no insurance, one seed)
+
+| No thinking | Flip accuracy |
+|---|---|
+| Untuned, no examples | 4.0% (6/150) |
+| Untuned, 4 examples | 2.0% (3/150) |
+| LoRA on 3,150 prompts, 26 minutes on a laptop GPU | **80.7% (121/150)** |
+
+This shows the model learns, not that it transfers: 99% of single rule lines in these sets also appear in training. It can't be compared
+directly with the 61.0% above, which is on different prompts. Details: log, E8b.
+
 ## Known limits
 
 - Requests are built from sentence templates, so they are tidier than real ones.
