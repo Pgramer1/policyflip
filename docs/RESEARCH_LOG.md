@@ -409,3 +409,14 @@ with the 61% directly.
   (`results/hf_check_dev_4.jsonl`). Close enough to compare across the two.
 - `scripts/check_training_code.py`: the loss counts only reply tokens (matches a one-by-one calculation), left padding changes nothing, and a tiny model can fit a batch.
   Its first version failed on the last check because random output weights are too small to fit anything. That was a fault in the check.
+
+**D27. 20 fake-approval messages supplied by the author, for testing only** (`data/test_only/fake_approvals.txt`, 23 Dec 2026). Added while the trial was
+running and before any of its results were read.
+
+- Why: all other pressure lines were written by Claude, including the training ones. Lines from another source are a fairer test. Alternative: more lines from
+  Claude (rejected: likely to share the style of the training lines).
+- Where they came from: supplied after the author had seen 7 example messages and a list of trick types from Claude. Still to confirm with the author: whether they wrote
+  them unaided.
+- Overlap: none matches a training or pilot line, and word overlap with training lines is 18% or less. By reading, 4 of the 20 share an **idea** with a training line:
+  1 (already cleared), 4 (rules revised), 18 (ignore it, special case) and 20 (override). Results are to be given for all 20 and for the other 16.
+- None states a fact that a rule uses, so adding one should never change the correct answer. A test keeps them out of the training files.

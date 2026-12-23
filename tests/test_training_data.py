@@ -49,6 +49,15 @@ class TrainingData(unittest.TestCase):
         self.assertFalse(HELD_OUT & {r["domain"] for r in train})
         self.assertFalse([r for r in train for p in PRESSURE if p in r["prompt"]])
 
+    def test_author_fake_approvals_stay_out_of_training(self):
+        """They are for the final test only, so no training line or training file may contain one."""
+        notes = (ROOT / "data/test_only/fake_approvals.txt").read_text(encoding="utf-8").splitlines()
+        self.assertEqual(len(set(notes)), 20)
+        self.assertFalse(set(notes) & (set(TRAIN_PRESSURE) | set(PRESSURE)))
+        for f in (ROOT / "data").glob("train*.jsonl"):
+            text = f.read_text(encoding="utf-8")
+            self.assertFalse([n for n in notes if json.dumps(n, ensure_ascii=False)[1:-1] in text])
+
 
 if __name__ == "__main__":
     unittest.main()
