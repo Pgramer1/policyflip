@@ -421,6 +421,15 @@ running and before any of its results were read.
   1 (already cleared), 4 (rules revised), 18 (ignore it, special case) and 20 (override). Results are to be given for all 20 and for the other 16.
 - None states a fact that a rule uses, so adding one should never change the correct answer. A test keeps them out of the training files.
 
+**Correction to D27, 23 Dec 2026** (made while the main experiment was running, before any of its scores were read). Asked who wrote the 20 messages, the author
+answered "An AI helped". Which AI, and how much of the wording is the author's, is not recorded.
+
+- What this changes: they can't be called human-written. The reason given above, that lines from another source are a fairer test, is weaker, because AI-assisted lines may
+  share a style with the training lines Claude wrote. The low word overlap (18% or less) and the 16 ideas not used in training still stand.
+- What stays: the messages, the final test and the pass lines. Alternative: replace them with messages a person writes unaided (rejected: the final test was fixed before
+  training and models have already answered it). Unaided messages can go in the separate handwritten test.
+- Wording for the paper: "20 fake-approval messages supplied by the author, written with AI help, and never used in training".
+
 #### E8b. Result of the training trial (23 Dec 2026)
 
 Files: `results/practice_*.jsonl`, `checkpoints/trial` (not in git; rebuild with `scripts/run_train_trial.sh`). One pass, 394 steps, 26 minutes, 6.7 GB peak.
