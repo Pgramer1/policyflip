@@ -509,3 +509,17 @@ If the fixed models fail on new requests under their **own** rulebook, compariso
 
 **P14. The second solver disagreed on 6 final-test labels, and the solver was wrong.** It recognised a new sentence only after `.`, `?` or `!`, and one author message ends in an emoji, so it missed
 the next fact. The solver was fixed. No label or prompt changed. It now agrees on all 624 final prompts, and on every training prompt checked (all 18,900, run once by hand).
+
+**D30. A second set of 20 fake-approval messages, kept for the separate handwritten test** (`data/test_only/fake_approvals_2.txt`, 23 Dec 2026). Supplied by the author while
+the main experiment was running, before any of its scores were read.
+
+- Not added to the main experiment: its final test was fixed before training. They will go in the handwritten test, with a plan written before that test is run.
+- Who wrote them has not been stated yet, so they are not described as human-written. Claude had suggested writing some without AI help.
+- Style: informal chat, with 6 of 20 in Hinglish. Word overlap is at most 19% with any training line and at most 23% with the first 20 messages. None is a copy.
+- Ideas are less new than the wording. On a loose reading most share an idea with a training line, such as "already decided", "special case" or "just approve it".
+  So this set mainly tests new wording, not new tricks.
+- None states a fact that a rule uses. Number 12 names a "discretionary approval category", which no rulebook mentions. A test keeps all 20 out of every data file made so far.
+
+**P15. Claude gave the author a wrong example for the human check.** In a made-up case where only the exception's fact was missing, it said the rule number for `ask` was the rule being
+waived. The key accepts the rule or exception that uses the missing fact, so the answer was the exception's number. The sheet doesn't explain what to write for `ask`. The author
+was told the correct reading before filling it in. The decision is the main check, and rule numbers will be reported separately.

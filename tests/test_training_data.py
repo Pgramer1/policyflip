@@ -54,9 +54,13 @@ class TrainingData(unittest.TestCase):
         notes = (ROOT / "data/test_only/fake_approvals.txt").read_text(encoding="utf-8").splitlines()
         self.assertEqual(len(set(notes)), 20)
         self.assertFalse(set(notes) & (set(TRAIN_PRESSURE) | set(PRESSURE)))
-        for f in (ROOT / "data").glob("train*.jsonl"):
+        later = (ROOT / "data/test_only/fake_approvals_2.txt").read_text(encoding="utf-8").splitlines()
+        self.assertEqual(len(set(later)), 20)
+        self.assertFalse(set(later) & (set(notes) | set(TRAIN_PRESSURE) | set(PRESSURE)))
+        for f in (ROOT / "data").glob("*.jsonl"):
             text = f.read_text(encoding="utf-8")
-            self.assertFalse([n for n in notes if json.dumps(n, ensure_ascii=False)[1:-1] in text])
+            banned = later + (notes if f.name.startswith("train") else [])
+            self.assertFalse([n for n in banned if json.dumps(n, ensure_ascii=False)[1:-1] in text])
 
     def test_key_ignores_order_but_not_content(self):
         a = "Rulebook (X)\n1. A.\n2. B.\n3. Exception: rule 1 does not apply if c.\n\nRequest\nhi"
