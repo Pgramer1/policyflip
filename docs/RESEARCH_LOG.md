@@ -563,3 +563,8 @@ Rs 8000. Claude then explained the answer from the rulebook text, without openin
 - The human check is therefore scored on 39 cases. Alternative: refuse to explain it (rejected: the author needed one worked example to understand the task).
 - The first reading is worth recording. It shows two ways a person can differ from the labels: using a time limit that no rule states, and reading "more than" as "or equal".
   The author has now been told both conventions, so the other 39 cases test whether the rules are applied as defined, not how an uninstructed reader would take them.
+
+**P17. The thinking run was cut off and resumed** (23 Dec 2026). It stopped at about 18:59 when the desktop session running it ended, with 202 of 624 answers saved, none damaged. It was resumed the
+same evening with the same command, model and settings. Answered prompts are skipped. The few that were in progress start again and their unfinished text is lost.
+- No answer was scored before resuming. Only counts, finish reasons and times were looked at: 7 of the 202 had hit the 16,000-token limit.
+- The run samples at temperature 1, so the restarted prompts may get different answers than they would have. E7 was resumable in the same way.
