@@ -593,3 +593,18 @@ File: `results/final_think.jsonl`, 624 answers, 202 before the interruption and 
 - One sampled thinking run against three tuned runs. A second thinking run would show how much its score moves.
 
 **Main experiment, verdict: 2 of 3 pass lines met.** Variety matters: yes. Transfers to a new area: yes. Matches thinking: no.
+
+**P16, result of the planned check** (24 Dec 2026). The three many-rulebook models were run on the 150 practice sets (`results/practice_many_{1,2,3}.jsonl`, `scripts/practice_check.py`).
+
+| Flip accuracy, trained areas | Sets | Score | Single runs | Facts given | Fact missing |
+|---|---|---|---|---|---|
+| Trial model | practice | 80.7% (74 to 87) | 80.7 | 91.4% | 68.1% |
+| Many rulebooks | practice | 73.1% (67 to 79) | 74.0, 66.0, 79.3 | 90.5% | 52.7% |
+| Many rulebooks | final test | 66.4% (59 to 73) | 66.7, 59.3, 73.1 | 83.9% | 47.4% |
+
+- **The answer is between the two outcomes written down beforehand** (near 80 or near 66), so neither explanation is enough alone. The 14.3-point drop splits into about 7.6 points from the training run
+  and 6.8 from the test sets.
+- **The trial run was a good one.** On the same sets it beat the average of the three main runs by 7.6 points (2.7 to 12.4), nearly all of it on missing facts. It was above all three of them.
+- **The final test may be a little harder**, but that isn't shown: the 6.8 points have a range of -2.3 to +15.9.
+- **Training luck is large.** With the same recipe, the three runs spread over 13 points on both tests, in the same order (run 3 best, run 2 worst). A single run isn't enough to compare recipes this close.
+- For the paper: use the three-run average on the final test (64.3%), never the trial's 80.7%, as the headline. The verdicts in E9b don't change.

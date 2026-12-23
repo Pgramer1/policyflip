@@ -62,6 +62,8 @@ results. The thinking run used no solved examples, because they stopped replies 
 This shows the model learns, not that it transfers: 99% of single rule lines in these sets also appear in training. It can't be compared
 directly with the 61.0% above, which is on different prompts. Details: log, E8b.
 
+This run was also a lucky one: three later runs of the same recipe averaged 73.1% on these sets (66 to 79%). Details: log, P16.
+
 ### Main experiment (208 new sets, 100 of them insurance)
 
 No thinking. Tuned scores are the average of 3 training runs. Pass lines were written before the runs.
