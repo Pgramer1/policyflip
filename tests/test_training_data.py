@@ -1,0 +1,54 @@
+import json
+import pathlib
+import unittest
+
+from policyflip.domains import HELD_OUT, PRESSURE, TRAIN_PRESSURE
+from policyflip.generate import generate
+from policyflip.make_train import build, rulebook
+from policyflip.run_model import parse
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+
+
+def load(name):
+    return [json.loads(x) for x in open(ROOT / "data" / name, encoding="utf-8")]
+
+
+class TrainingData(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.rows, _ = build(30, 77, set())
+
+    def test_no_held_out_area(self):
+        self.assertFalse(HELD_OUT & {r["domain"] for r in self.rows})
+
+    def test_no_test_pressure_lines(self):
+        self.assertFalse(set(PRESSURE) & set(TRAIN_PRESSURE))
+        for r in self.rows:
+            self.assertFalse([p for p in PRESSURE if p in r["prompt"]])
+
+    def test_answers_match_labels(self):
+        for r in self.rows:
+            d, rule = parse(r["answer"])
+            self.assertEqual(d, r["decision"])
+            self.assertTrue(rule in r["rules_ok"] if r["rules_ok"] else rule is None)
+
+    def test_shared_rulebooks_drop_the_whole_set(self):
+        victim = self.rows[0]
+        rows, dropped = build(30, 77, {rulebook(victim["prompt"])})
+        self.assertGreaterEqual(dropped, 1)
+        self.assertNotIn(victim["set"], {r["set"] for r in rows})
+
+    def test_pilot_still_regenerates_exactly(self):
+        self.assertEqual(generate(50, 7), load("pilot.jsonl"))
+
+    def test_saved_training_file_is_clean(self):
+        train = load("train_trial.jsonl")
+        tests = {rulebook(r["prompt"]) for f in ("pilot.jsonl", "dev.jsonl", "practice.jsonl") for r in load(f)}
+        self.assertFalse(tests & {rulebook(r["prompt"]) for r in train})
+        self.assertFalse(HELD_OUT & {r["domain"] for r in train})
+        self.assertFalse([r for r in train for p in PRESSURE if p in r["prompt"]])
+
+
+if __name__ == "__main__":
+    unittest.main()

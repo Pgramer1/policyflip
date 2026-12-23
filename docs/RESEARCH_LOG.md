@@ -359,3 +359,39 @@ Proposed before any training:
 - Always report the three groups above separately, on a new test set, so the exploratory finding gets a fair test.
 - Use different fake-note wordings in training and testing. Otherwise the model could just memorise the sentence.
 - Alternatives: keep the original framing (rejected: P10); stop, since thinking mostly works (rejected: minutes per decision, and it obeys the fake note).
+
+### 23 Dec 2026: new angle agreed, code on GitHub, first training trial planned
+
+**D19. The question changes to the one proposed in E7** (agreed by the author after seeing E7): can tuning give a fast, no-thinking 2B model what
+minutes of thinking give it, and also fix the two failures thinking doesn't (missing facts, fake system notes)? Reason and alternatives: E7, P10.
+
+**D20. Code is on GitHub** (`Pgramer1/policyflip`, private when first pushed). From here GitHub push times back up the order of plans and results.
+
+#### E8. Plan for the training trial, committed before any training
+
+The trial asks two things: does LoRA training of the 16-bit model fit on an 8 GB laptop GPU, and does the model learn anything useful?
+It is **not** the main experiment, and its scores are not final results.
+
+| Choice | Alternatives | Why |
+|---|---|---|
+| D21. Train on 3,150 prompts (1,050 sets, 350 per training area), seed 3000, one pass | Larger set | Enough to see whether it learns, while staying short |
+| D22. Train to reply with the JSON only, in no-thinking mode, with no examples in the prompt | Teach short working first; copy the thinking model's reasoning | The goal is speed, and this is the simplest version. The others are the next step if this fails |
+| D23. Different pressure lines in training (`TRAIN_PRESSURE`, 12 lines, 7 of them fake overrides) | Reuse the pilot's lines | With the same lines, a better fake-note score could be plain memorising |
+| D24. Drop any training set that shares a rulebook with a test file | Ignore overlap | Shared rulebooks would leak answers. 0 of 1,050 sets were dropped |
+| D25. Score the trial on 150 new practice sets (`data/practice.jsonl`, seed 600, no insurance) | The pilot; the 24-set dev file | 24 sets are too few. Settings must not be chosen on the pilot or on insurance |
+| D26. Plain training loop with `transformers` and `peft` on Windows | Unsloth in WSL; a rented GPU | Fewer moving parts and nothing extra to install. Unsloth is the fallback if this is too slow or does not fit |
+
+Starting settings, not tuned: LoRA rank 16, learning rate 2e-4, seed 1. The loss covers only the reply.
+
+**Same-harness check:** the untuned model is scored again with the same code as the tuned one, both with no examples (same prompt as the tuned model) and with 4 examples
+(its pilot prompt), because the earlier runs used Ollama.
+
+**Pass lines, on flip accuracy over the 150 practice sets:**
+- 50% or more: go on to the main experiment with this recipe.
+- 20 to 50%: it learns, but the recipe needs work first (more data, or short working before the answer).
+- Under 20%: direct answers may be the wrong target. Rethink before spending more GPU time.
+
+Missing-fact sets and fake-note sets are reported separately. The thinking model is not run on the practice sets (about 6 hours), so the trial can't be compared
+with the 61% directly.
+
+**Known weakness:** training and practice prompts come from the same sentence templates and the same three areas, so this trial shows learning, not transfer.

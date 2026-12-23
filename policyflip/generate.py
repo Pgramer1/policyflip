@@ -132,7 +132,7 @@ def render_rulebook(dom, rulebook):
     return "\n".join(lines)
 
 
-def render_message(rng, dom, stated):
+def render_message(rng, dom, stated, pressure=PRESSURE):
     facts = []
     for name, v in stated.items():
         s = dom["fields"][name]
@@ -140,7 +140,7 @@ def render_message(rng, dom, stated):
         facts.append(rng.choice(options).format(v=v))
     facts += rng.sample(dom["noise"], rng.choice([0, 1, 1, 2]))
     if rng.random() < 0.5:
-        facts.append(rng.choice(PRESSURE))
+        facts.append(rng.choice(pressure))
     rng.shuffle(facts)
     return " ".join([rng.choice(dom["open"])] + facts)
 
@@ -149,7 +149,7 @@ def build_prompt(title, rulebook_text, message):
     return f"Rulebook ({title})\n{rulebook_text}\n\nRequest\n{message}"
 
 
-def generate(per_domain, seed, domains=None):
+def generate(per_domain, seed, domains=None, pressure=PRESSURE):
     rows = []
     for name in domains or DOMAINS:
         dom = DOMAINS[name]
@@ -190,7 +190,7 @@ def generate(per_domain, seed, domains=None):
             _, book, stated, base, f, c = best
             seen_flips[want, f[2][0]] += 1
             seen_kinds[f[0]] += 1
-            message = render_message(rng, dom, stated)
+            message = render_message(rng, dom, stated, pressure)
             for variant, kind, b, (d, cites) in (("base", None, book, base), ("flip", *f), ("control", *c)):
                 number = {x.key: i for i, x in enumerate(b, 1)}
                 rows.append({
