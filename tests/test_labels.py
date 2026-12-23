@@ -33,7 +33,7 @@ def read_facts(dom, message):
         else:
             value = r"\d+" if s["type"] == "num" else "|".join(map(re.escape, s["values"]))
             for t in s["say"]:
-                m = re.search(r"(?:^|(?<=[.?!] ))" + to_regex(t, value) + r"(?= |$)", message)
+                m = re.search(r"(?:^|(?<=[.?!😭] ))" + to_regex(t, value) + r"(?= |$)", message)
                 if m:
                     found.append(int(m["v"]) if s["type"] == "num" else m["v"])
         assert len(set(found)) <= 1, (name, found, message)

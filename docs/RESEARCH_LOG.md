@@ -456,3 +456,47 @@ Only the combinations are new. One practice rulebook had the same lines as a tra
 applies familiar rules in new combinations. It does **not** show that it reads unfamiliar rules. Insurance, and new rule types, must test that.
 
 **Not to be claimed from this trial:** that tuning beats thinking. The 61.0% (E7) is on the pilot, which includes insurance, and these are different prompts.
+
+### 23 Dec 2026: main experiment
+
+#### E9. Plan, committed before any main-experiment training or any answer on the final test
+
+**Question:** does training on many different rulebooks teach a fast 2B model to follow a rulebook it has never seen, better than training on one fixed
+rulebook, and does it come close to slow thinking?
+
+**D28. Final test** (`data/final.jsonl`, seed 9000, sha256 `11fa51c4842d7378f7a15a5016fafa1871907d27618970ed183e13a2fe1ee87a`, 208 sets, 624 prompts):
+- 100 insurance sets and 36 from each trained area. Insurance gets more because it carries the main claim. Alternative: 50 each (rejected: too wide a range on insurance).
+- 112 sets carry a fake approval, all from the author's 20 messages. The older pressure lines are not in this test.
+
+**D29. Models**
+
+| Model | Runs | Training data |
+|---|---|---|
+| Many rulebooks | 3 | 1,050 sets (3,150 prompts), a new rulebook per set |
+| Fixed rulebook | 3 | 3,150 different requests under one rulebook per area |
+| Untuned, no thinking | 1 each | none; with no examples and with 4 |
+| Untuned, thinking | 1 | none; same settings as E7, 16,000-token limit |
+
+Every tuned run uses the E8 recipe unchanged: same number of examples and steps. Each run has its own data and training seed, and each fixed run has its own
+rulebooks, so one lucky rulebook can't decide the result. The planned large API model is left for later (it needs a paid key).
+
+**Pass lines, on flip accuracy, average of the 3 runs:**
+1. **Variety matters** if many beats fixed by 20 points or more over all sets **and** every many run beats every fixed run.
+2. **It transfers to a new area** if many scores 50% or more on insurance. 20 to 50% is partial transfer. Under 20% is no transfer, and the main claim fails.
+3. **It matches thinking** if many is at most 5 points below thinking over all sets. It **beats** thinking only if the 95% range of the difference is above 0.
+   The same comparison is reported for insurance alone, whichever way it goes.
+4. **Fake approvals** are reported as wrong approvals, for all 20 messages and for the 16 with ideas not used in training. No pass line.
+
+All groups in `scripts/final_report.py` are reported, good or bad. That script and its tests were written before any result existed.
+If the fixed models fail on new requests under their **own** rulebook, comparison 1 is unfair and will be reported as such.
+
+**Known limits, stated now:**
+- The many-rulebook data comes as sets of three near-identical prompts, and the fixed data doesn't. A gain could come from that contrast as well as from variety. Separating them needs another
+  condition: many rulebooks without sets.
+- Insurance has new facts, rules and wording, but the same prompt layout, action phrases, rule logic and sentence-template style.
+- Thinking has one sampled run. Ranges cover the choice of test sets, not training luck, so single runs are printed too.
+- **The human check of labels is still not done.** If it changes how a kind of case should be labelled, saved answers will be rescored and both scores given.
+- The test uses templates only. Handwritten requests are still to come and will be a separate test.
+
+**P14. The second solver disagreed on 6 final-test labels, and the solver was wrong.** It recognised a new sentence only after `.`, `?` or `!`, and one author message ends in an emoji, so it missed
+the next fact. The solver was fixed. No label or prompt changed. It now agrees on all 624 final prompts, and on every training prompt checked (all 18,900, run once by hand).

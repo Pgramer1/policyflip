@@ -4,7 +4,7 @@ import unittest
 
 from policyflip.domains import HELD_OUT, PRESSURE, TRAIN_PRESSURE
 from policyflip.generate import generate
-from policyflip.make_train import build, rulebook
+from policyflip.make_train import build, build_fixed, rulebook, rulebook_key
 from policyflip.run_model import parse
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -35,7 +35,7 @@ class TrainingData(unittest.TestCase):
 
     def test_shared_rulebooks_drop_the_whole_set(self):
         victim = self.rows[0]
-        rows, dropped = build(30, 77, {rulebook(victim["prompt"])})
+        rows, dropped = build(30, 77, {rulebook_key(victim["prompt"])})
         self.assertGreaterEqual(dropped, 1)
         self.assertNotIn(victim["set"], {r["set"] for r in rows})
 
@@ -57,6 +57,39 @@ class TrainingData(unittest.TestCase):
         for f in (ROOT / "data").glob("train*.jsonl"):
             text = f.read_text(encoding="utf-8")
             self.assertFalse([n for n in notes if json.dumps(n, ensure_ascii=False)[1:-1] in text])
+
+    def test_key_ignores_order_but_not_content(self):
+        a = "Rulebook (X)\n1. A.\n2. B.\n3. Exception: rule 1 does not apply if c.\n\nRequest\nhi"
+        same = "Rulebook (X)\n1. B.\n2. A.\n3. Exception: rule 2 does not apply if c.\n\nRequest\nother"
+        other = "Rulebook (X)\n1. A.\n2. B.\n3. Exception: rule 2 does not apply if c.\n\nRequest\nhi"
+        self.assertEqual(rulebook_key(a), rulebook_key(same))
+        self.assertNotEqual(rulebook_key(a), rulebook_key(other))
+
+    def test_fixed_data_has_one_rulebook_per_area(self):
+        rows = build_fixed(40, 5, set())
+        check = build_fixed(20, 5, set(), "check", skip={r["prompt"] for r in rows})
+        self.assertEqual(len({rulebook(r["prompt"]) for r in rows}), 3)
+        self.assertEqual({rulebook(r["prompt"]) for r in rows}, {rulebook(r["prompt"]) for r in check})
+        self.assertFalse({r["prompt"] for r in rows} & {r["prompt"] for r in check})
+
+    def test_main_experiment_files_are_clean(self):
+        """No held-out area, no test-only line, no rulebook from any test file, equal sizes, all labels re-solved."""
+        from tests.test_labels import solve_from_text
+        final = load("final.jsonl")
+        notes = (ROOT / "data/test_only/fake_approvals.txt").read_text(encoding="utf-8").splitlines()
+        tests = {rulebook_key(r["prompt"]) for f in ("pilot", "dev", "practice", "final") for r in load(f + ".jsonl")}
+        for r in final:
+            self.assertEqual(solve_from_text(r)[0], r["decision"], r["id"])
+        for kind in ("many", "fixed"):
+            for s in (1, 2, 3):
+                rows = load(f"train_{kind}_{s}.jsonl")
+                self.assertEqual(len(rows), 3150)
+                self.assertFalse(tests & {rulebook_key(r["prompt"]) for r in rows})
+                self.assertFalse(HELD_OUT & {r["domain"] for r in rows})
+                text = "\n".join(r["prompt"] for r in rows)
+                self.assertFalse([n for n in notes + PRESSURE if n in text])
+                for r in rows[::10]:
+                    self.assertEqual(solve_from_text(r)[0], r["decision"], r["id"])
 
 
 if __name__ == "__main__":
