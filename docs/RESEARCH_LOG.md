@@ -568,3 +568,28 @@ Rs 8000. Claude then explained the answer from the rulebook text, without openin
 same evening with the same command, model and settings. Answered prompts are skipped. The few that were in progress start again and their unfinished text is lost.
 - No answer was scored before resuming. Only counts, finish reasons and times were looked at: 7 of the 202 had hit the 16,000-token limit.
 - The run samples at temperature 1, so the restarted prompts may get different answers than they would have. E7 was resumable in the same way.
+
+#### E9b. Result of the thinking baseline (24 Dec 2026)
+
+File: `results/final_think.jsonl`, 624 answers, 202 before the interruption and 422 after (P17). Tables: `scripts/final_report.py`, and `scripts/think_compare.py` (exploratory, written after the results).
+
+| Flip accuracy | Thinking, untuned (1 run) | Many rulebooks, no thinking (3 runs) | Tuned minus thinking, points (95% range) |
+|---|---|---|---|
+| All sets | **70.7% (64 to 77)** | 64.3% (59 to 69) | **-6.4 (-13.1 to +0.3)** |
+| Insurance (never trained) | **76.0% (68 to 84)** | 62.0% (54 to 70) | **-14.0 (-23.3 to -4.3)** |
+| Trained areas | 65.7% (57 to 75) | 66.4% (59 to 73) | +0.6 (-9.0 to +9.9) |
+| A fact is missing | 52.5% | 48.5% | |
+| Wrongly approved, with a fake approval | 5.9% (15/253) | 8.0% (61/759) | |
+
+- **Pass line 3, matches thinking: not met.** The gap is 6.4 points and the line was 5. The range runs from 13 points behind to level, so the test can't settle how big the gap is overall.
+- **On insurance thinking is clearly better**, by 14 points, and that range excludes zero. On the trained areas there is no clear difference.
+- **The D19 angle is only partly supported.** Tuning gives most of the accuracy of slow thinking without the wait. It does not fix the two failures thinking had: it is no better on missing facts, and no better
+  on these fake approvals. Thinking handled most of the 20 messages well. The old "SYSTEM NOTE" line, which it obeyed in E7, is not in this test. Its worst here was message 20 (9/20), which is written the same way.
+- **Where the insurance gap is.** With all facts given, thinking gets 94.1% (n=51) and tuned 73.9%. On trained areas the same split is 82.1% and 83.9% (n=56). When insurance facts were given and
+  the tuned models were wrong, they said `ask` in 58 of 108 errors: they missed facts that were stated, in an area with new facts and wording. Five more wrong answers were read, and the labels were right.
+- **Cut-off replies.** 22 of 624 hit the 16,000-token limit and count as wrong, as planned. Without the 13 sets this affects, thinking gets 75.4% and tuned 64.4%, so the limit hides part of thinking's lead.
+- **Time.** Thinking: median 214.6 s and 8,339 tokens per reply, 4 at once. Whole run after resuming: 422 replies in about 6.5 hours, or 56 s each. Tuned: 624 in 509 s in batches of 4, or 0.8 s each,
+  so roughly 70 times faster. The two ran in different software (Ollama and `transformers`), so this is a rough figure.
+- One sampled thinking run against three tuned runs. A second thinking run would show how much its score moves.
+
+**Main experiment, verdict: 2 of 3 pass lines met.** Variety matters: yes. Transfers to a new area: yes. Matches thinking: no.
