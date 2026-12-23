@@ -395,3 +395,17 @@ Missing-fact sets and fake-note sets are reported separately. The thinking model
 with the 61% directly.
 
 **Known weakness:** training and practice prompts come from the same sentence templates and the same three areas, so this trial shows learning, not transfer.
+
+#### E8a. Setup problems and checks, before the trial run (23 Dec 2026)
+
+- Weights: `Qwen/Qwen3.5-2B` from Hugging Face, 4.5 GB. Exact package versions: `requirements-train.txt`.
+- **P11. `transformers` 5.27.1 downloads and runs extra speed-up code when a model loads** (`kernels-community/fla` and `einops`), unless told not to. It crashed
+  for lack of `triton`. Fix: `USE_HUB_KERNELS=NO`, `use_kernels=False` and offline mode, in `policyflip/local_model.py`. The downloaded code was deleted. The alternative,
+  installing what it wanted, was rejected: it adds unreviewed code. Cost: the plain version of the model's linear-attention layers is slower.
+- **P12. Memory.** Batch 8 ran out of GPU memory. With gradient checkpointing it fits, at 5.9 GB peak and about 5 s per step (394 steps). Settings are otherwise as planned.
+- Answering 16 long prompts at once stalled, probably from spilling into system memory. Batches of 4 are used. Against one at a time, 22 of 24 replies
+  were identical, so batching adds a little noise.
+- **Do `transformers` and Ollama agree?** Untuned, 4 examples, 72 practice prompts: same decision on 69 of 72, with 23 right against 24
+  (`results/hf_check_dev_4.jsonl`). Close enough to compare across the two.
+- `scripts/check_training_code.py`: the loss counts only reply tokens (matches a one-by-one calculation), left padding changes nothing, and a tiny model can fit a batch.
+  Its first version failed on the last check because random output weights are too small to fit anything. That was a fault in the check.

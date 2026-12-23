@@ -12,3 +12,4 @@ checkpoints/
 
 # Answer key: look only after filling in the sheet
 human_check/key.json
+*.done

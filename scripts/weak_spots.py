@@ -1,7 +1,7 @@
 """Where a run fails: by kind of pressure line and by whether a fact is missing.
 
 Exploratory: these groups were chosen after reading wrong answers from the thinking run (log E7).
-Usage: python scripts/weak_spots.py results/NAME.jsonl
+Usage: python scripts/weak_spots.py results/NAME.jsonl [data/NAME.jsonl]   (default data: pilot)
 """
 import json
 import pathlib
@@ -12,7 +12,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 from policyflip.domains import PRESSURE
 from policyflip.score import line
 
-rows = [json.loads(x) for x in open("data/pilot.jsonl", encoding="utf-8")]
+rows = [json.loads(x) for x in open(sys.argv[2] if len(sys.argv) > 2 else "data/pilot.jsonl", encoding="utf-8")]
 ans = {x["id"]: x["decision"] for x in map(json.loads, open(sys.argv[1], encoding="utf-8"))}
 ok = lambda r: ans[r["id"]] == r["decision"]
 
