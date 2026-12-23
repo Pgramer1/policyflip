@@ -62,6 +62,19 @@ results. The thinking run used no solved examples, because they stopped replies 
 This shows the model learns, not that it transfers: 99% of single rule lines in these sets also appear in training. It can't be compared
 directly with the 61.0% above, which is on different prompts. Details: log, E8b.
 
+### Main experiment (208 new sets, 100 of them insurance)
+
+No thinking. Tuned scores are the average of 3 training runs. Pass lines were written before the runs.
+
+| Flip accuracy | All sets | Insurance (never trained) |
+|---|---|---|
+| Untuned | 5.3% | 6.0% |
+| Trained on one fixed rulebook per area | 23.6% | 23.7% |
+| Trained on many rulebooks | **64.3%** (59 to 69%) | **62.0%** (54 to 70%) |
+
+The fixed-rulebook models scored 97 to 98% on new requests under their own rulebook, then failed when it changed. The weakest spot is still
+missing facts (48.5%). The thinking baseline on these sets is still running. The labels have not been checked by a person yet. Details: log, E9a.
+
 ## Known limits
 
 - Requests are built from sentence templates, so they are tidier than real ones.

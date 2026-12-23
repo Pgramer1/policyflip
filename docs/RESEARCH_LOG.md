@@ -523,3 +523,36 @@ the main experiment was running, before any of its scores were read.
 **P15. Claude gave the author a wrong example for the human check.** In a made-up case where only the exception's fact was missing, it said the rule number for `ask` was the rule being
 waived. The key accepts the rule or exception that uses the missing fact, so the answer was the exception's number. The sheet doesn't explain what to write for `ask`. The author
 was told the correct reading before filling it in. The decision is the main check, and rule numbers will be reported separately.
+
+#### E9a. Result of the training part (23 Dec 2026)
+
+Files: `results/final_{many,fixed}_{1,2,3}.jsonl`, `results/final_untuned_{0,4}.jsonl`, `results/fixed_own_{1,2,3}.jsonl`. Tables: `scripts/final_report.py`. Final test, 208 sets,
+no thinking, average of 3 runs for tuned models. The thinking baseline is still running, so pass line 3 is open.
+
+| Flip accuracy | All sets | Insurance (never trained) | Trained areas | Single runs, all sets |
+|---|---|---|---|---|
+| **Many rulebooks** | **64.3% (59 to 69)** | **62.0% (54 to 70)** | 66.4% (59 to 73) | 63.0, 62.0, 67.8 |
+| Fixed rulebook | 23.6% (20 to 28) | 23.7% (18 to 30) | 23.5% (18 to 30) | 26.0, 19.2, 25.5 |
+| Untuned, no examples | 5.3% (2 to 9) | 6.0% | 4.6% | one run |
+| Untuned, 4 examples | 5.3% (2 to 9) | 8.0% | 2.8% | one run |
+
+- **Pass line 1, variety matters: passed.** Many beats fixed by 40.7 points (35 to 47), and the worst many run (62.0) beats the best fixed run (26.0).
+- **Pass line 2, transfer to a new area: passed.** 62.0% on insurance against a line of 50%. Single runs 59, 65 and 62%.
+- **Is comparison 1 fair?** The fixed models got 118, 117 and 118 of 120 new requests right under their own rulebook. So they learned the task they were given
+  and failed when the rulebook changed.
+- The limit stated before the run still holds: many-rulebook data also comes in sets of three near-identical prompts. The gain can't yet be credited to variety alone.
+- Strict accuracy 60.4% (fixed 20.5%). Single answers 80.6% (fixed 55.1%). Every reply was usable.
+- **Pass line 4, fake approvals (no pass line).** Many-rulebook models wrongly approved 8.0% (61/759) with one and 8.5% (55/645) without, so overall they made no visible
+  difference. They are different sets, not the same sets with and without. For the 16 new ideas flip accuracy was 64.4%.
+  A few did worse: message 11 (11/39), 20 (13/60), 6 (4/12) and 17 (6/27). Small counts, picked out after seeing results.
+- Untuned models approve almost nothing wrongly (0 or 1 case), but only because they rarely approve or get flips right.
+
+**Where it still fails** (`scripts/final_errors.py`, exploratory, written after the results):
+- **Missing facts.** 48.5% of sets where a fact is missing, against 81.5% with facts given and no fake approval. `ask` was right 61.4% of the time and became `approve` in 91 of 177 errors.
+- 51 of 624 prompts were wrong in all three runs. 8 of these were read, picked at random: every label was right.
+
+**P16. Lower than the trial on the same areas, and not explained yet.** The trial scored 80.7% on practice sets (no insurance). The same recipe scores 66.4% here on the same three areas, and
+no single run gets above 73.1%. It is not the insurance sets, and fake approvals account for only a few points at most. Most of the drop is in missing-fact sets, although the share of those is similar
+(46% and 48%). Possible causes: this test is harder by chance, or the trial's data and seed were lucky.
+Planned check, once the thinking run frees the GPU: run the three many-rulebook models on `data/practice.jsonl`. Near 80% points to a harder final test. Near 66% points to a lucky trial.
+It is a diagnosis only. No setting changes, and the final-test numbers stand either way.
