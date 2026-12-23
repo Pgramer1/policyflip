@@ -556,3 +556,10 @@ no single run gets above 73.1%. It is not the insurance sets, and fake approvals
 (46% and 48%). Possible causes: this test is harder by chance, or the trial's data and seed were lucky.
 Planned check, once the thinking run frees the GPU: run the three many-rulebook models on `data/practice.jsonl`. Near 80% points to a harder final test. Near 66% points to a lucky trial.
 It is a diagnosis only. No setting changes, and the final-test numbers stand either way.
+
+**D31. Case 1 of the human check is now a practice case and won't be counted** (23 Dec 2026). The author asked how to decide it and first read it as `deny`, because 34 days had passed and the item cost
+Rs 8000. Claude then explained the answer from the rulebook text, without opening the key.
+- Why it's dropped: an answer given after help isn't independent. Claude's earlier instructions had also used this case's own limit ("more than 8000" does not include 8000).
+- The human check is therefore scored on 39 cases. Alternative: refuse to explain it (rejected: the author needed one worked example to understand the task).
+- The first reading is worth recording. It shows two ways a person can differ from the labels: using a time limit that no rule states, and reading "more than" as "or equal".
+  The author has now been told both conventions, so the other 39 cases test whether the rules are applied as defined, not how an uninstructed reader would take them.
