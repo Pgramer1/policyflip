@@ -608,3 +608,25 @@ File: `results/final_think.jsonl`, 624 answers, 202 before the interruption and 
 - **The final test may be a little harder**, but that isn't shown: the 6.8 points have a range of -2.3 to +15.9.
 - **Training luck is large.** With the same recipe, the three runs spread over 13 points on both tests, in the same order (run 3 best, run 2 worst). A single run isn't enough to compare recipes this close.
 - For the paper: use the three-run average on the final test (64.3%), never the trial's 80.7%, as the headline. The verdicts in E9b don't change.
+
+### E10. Extra experiment: does variety work without the sets? (plan, 24 Dec 2026, written before any training)
+
+Why: the many-rulebook data has varied rulebooks **and** comes in sets of three near-identical prompts (base, flip, control). The fixed data has neither. So the 40.7-point gain in E9a can't be credited
+to variety alone.
+
+**D32. New condition, "many, no sets"** (`data/train_single_{1,2,3}.jsonl`, seeds 5001 to 5003). Built like the many-rulebook data, but with 3,150 sets and only one prompt taken from each, using base,
+flip and control equally often. Every prompt has its own rulebook, and no request comes back with an edited rulebook.
+- Unchanged: 3,150 prompts, 1,050 per area, no insurance, the frozen recipe, training seeds 1 to 3, no rulebook from any test file.
+- Small difference: answers are a little less even (a share of 23 to 27% each, against 25%), because only one prompt is taken per set.
+- **Known confound:** dropping the sets also triples the number of unrelated rulebooks and requests (3,150 against 1,050). If this condition wins, it could be from having more of them.
+  If it loses, the sets helped despite that.
+- Alternative: 1,050 unrelated rulebooks with three different requests each. It would keep the number of rulebooks equal, but the rulebook would repeat unchanged, which teaches something else. Left out for time.
+- The final test is reused. Its scores for other models are already known, but nothing here is tuned on it.
+
+**Pass lines, flip accuracy over all sets, average of 3 runs.** Runs of one recipe spread by 6 to 13 points, so small gaps are not read as differences.
+1. **Variety is enough** if this condition beats fixed by 20 points or more, and each of its runs beats every fixed run.
+2. **The sets add something** if it is 10 points or more below the many-rulebook average (64.3%) and every one of its runs is below every many run.
+3. If it is within 5 points of the many-rulebook average, or above it, there is **no sign that the sets help**.
+4. Anything between is **unclear** and will be reported that way.
+
+Insurance is reported separately, whichever way it goes. Report script: `scripts/no_sets_report.py`. Run script: `scripts/run_no_sets.sh`, about 2 hours, and it waits for mains power.

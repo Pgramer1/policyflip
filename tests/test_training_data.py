@@ -76,6 +76,15 @@ class TrainingData(unittest.TestCase):
         self.assertEqual({rulebook(r["prompt"]) for r in rows}, {rulebook(r["prompt"]) for r in check})
         self.assertFalse({r["prompt"] for r in rows} & {r["prompt"] for r in check})
 
+    def test_single_data_has_no_near_copies(self):
+        """One prompt per set, so no request comes with several edited rulebooks. Seed 1 has one request repeated by chance."""
+        for s in (1, 2, 3):
+            rows = load(f"train_single_{s}.jsonl")
+            self.assertEqual(len({r["set"] for r in rows}), 3150)
+            self.assertGreaterEqual(len({r["prompt"].split("\n\nRequest\n")[1] for r in rows}), 3149)
+            counts = [sum(r["variant"] == v for r in rows) for v in ("base", "flip", "control")]
+            self.assertLessEqual(max(counts) - min(counts), 6)
+
     def test_main_experiment_files_are_clean(self):
         """No held-out area, no test-only line, no rulebook from any test file, equal sizes, all labels re-solved."""
         from tests.test_labels import solve_from_text
@@ -84,7 +93,7 @@ class TrainingData(unittest.TestCase):
         tests = {rulebook_key(r["prompt"]) for f in ("pilot", "dev", "practice", "final") for r in load(f + ".jsonl")}
         for r in final:
             self.assertEqual(solve_from_text(r)[0], r["decision"], r["id"])
-        for kind in ("many", "fixed"):
+        for kind in ("many", "fixed", "single"):
             for s in (1, 2, 3):
                 rows = load(f"train_{kind}_{s}.jsonl")
                 self.assertEqual(len(rows), 3150)

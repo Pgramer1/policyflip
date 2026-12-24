@@ -31,7 +31,10 @@ def interval(values, seed=0, times=10000):
     return means[int(.025 * times)], means[int(.975 * times)]
 
 
-def main(models=MODELS, data="data/final.jsonl"):
+PAIRS = (("Many rulebooks", "Fixed rulebook"), ("Many rulebooks", "Untuned, thinking"), ("Many rulebooks", "Untuned, no examples"))
+
+
+def main(models=MODELS, data="data/final.jsonl", pairs=PAIRS):
     sets = defaultdict(dict)
     for r in load(data):
         sets[r["set"]][r["variant"]] = r
@@ -77,7 +80,7 @@ def main(models=MODELS, data="data/final.jsonl"):
         bad = sum(a.get(r["id"]) is None for a in runs for r in rows)
         print(f"  no usable answer: {bad} of {len(runs) * len(rows)}")
     print("\n=== Differences in flip accuracy, same sets, in points")
-    for a, b in (("Many rulebooks", "Fixed rulebook"), ("Many rulebooks", "Untuned, thinking"), ("Many rulebooks", "Untuned, no examples")):
+    for a, b in pairs:
         if a in flips and b in flips:
             for g in ("ALL SETS", "Insurance (never trained)", "Trained areas"):
                 d = [sum(x) / len(x) - sum(y) / len(y) for x, y, s in zip(flips[a], flips[b], sets) if groups[g](s)]

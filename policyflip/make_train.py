@@ -2,6 +2,7 @@
 
   many   a new rulebook for every set (each set is base + flip + control)
   fixed  one rulebook per area, with a different request every time
+  single a new rulebook and a new request for every prompt, no sets (log D32)
 
 Usage: python -m policyflip.make_train many --seed 3001 --out data/train_many_1.jsonl
 """
@@ -45,6 +46,13 @@ def build(per_domain, seed, avoid, key=rulebook_key, spare=0):
     rows = [{**r, "answer": answer(r)} for r in rows if r["set"] in keep]
     random.Random(seed).shuffle(rows)
     return rows, len(bad)
+
+
+def build_single(per_domain, seed, avoid):
+    """One prompt from each set, so no two prompts are near-copies. Base, flip and control are used equally often."""
+    rows, _ = build(per_domain, seed, avoid, spare=60)
+    order = {s: i for i, s in enumerate(sorted({r["set"] for r in rows}))}      # decisions repeat every 4 sets, variants every 12
+    return [r for r in rows if r["variant"] == ("base", "flip", "control")[order[r["set"]] // 4 % 3]]
 
 
 def pick_fixed(rng, dom, avoid):
@@ -105,7 +113,7 @@ def save(rows, out):
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("kind", choices=["many", "fixed"])
+    p.add_argument("kind", choices=["many", "fixed", "single"])
     p.add_argument("--seed", type=int, required=True)
     p.add_argument("--per-domain", type=int, default=350, help="sets per area; each is 3 prompts")
     p.add_argument("--out", required=True)
@@ -115,6 +123,8 @@ def main():
     if a.kind == "many":
         rows, dropped = build(a.per_domain, a.seed, avoid, spare=20)
         print(f"{dropped} sets shared a rulebook with a test file and were dropped")
+    elif a.kind == "single":
+        rows = build_single(a.per_domain * 3, a.seed, avoid)
     else:
         rows = build_fixed(a.per_domain * 3, a.seed, avoid)
         if a.check_out:
