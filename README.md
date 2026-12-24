@@ -81,6 +81,9 @@ missing facts (48.5%).
 Two of three pass lines were met. Variety matters (40.7 points) and the skill transfers to a new area (62%). It did **not** match slow thinking: it is 6.4 points behind
 overall (the line was 5) and 14 behind on insurance, with no clear difference on the trained areas. It is roughly 70 times faster.
 
+**Is it the variety, or the near-identical sets?** The many-rulebook data comes in sets of three near-copies. Three more models trained on varied rulebooks without those sets
+scored 60.9% (56 to 66%), still 37.3 points above the fixed-rulebook models. So variety is what matters. Details: log, E10.
+
 The labels have not been checked by a person yet. Details: log, E9a and E9b.
 
 ## Known limits

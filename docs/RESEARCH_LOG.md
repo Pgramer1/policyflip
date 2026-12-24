@@ -630,3 +630,23 @@ flip and control equally often. Every prompt has its own rulebook, and no reques
 4. Anything between is **unclear** and will be reported that way.
 
 Insurance is reported separately, whichever way it goes. Report script: `scripts/no_sets_report.py`. Run script: `scripts/run_no_sets.sh`, about 2 hours, and it waits for mains power.
+
+#### E10, result (24 Dec 2026)
+
+Files: `results/final_single_{1,2,3}.jsonl`. Tables: `scripts/no_sets_report.py`. Final test, no thinking, average of 3 runs.
+
+| Flip accuracy | All sets | Single runs | Insurance | Trained areas |
+|---|---|---|---|---|
+| Many rulebooks, in sets of three | 64.3% (59 to 69) | 63.0, 62.0, 67.8 | 62.0% | 66.4% |
+| **Many rulebooks, no sets** | **60.9% (56 to 66)** | 54.8, 57.2, 70.7 | 55.3% | 66.0% |
+| Fixed rulebook | 23.6% (20 to 28) | 26.0, 19.2, 25.5 | 23.7% | 23.5% |
+
+- **Pass line 1, variety is enough: met.** 37.3 points above fixed (31 to 43), and its worst run (54.8) beats the best fixed run (26.0).
+- **Pass line 2, the sets add something: not met.** The gap to the many-rulebook average is 3.4 points, not 10, and its best run (70.7) is above every many run.
+- **Pass line 3 applies: no sign that the sets help overall** (within 5 points; difference -3.4, range -7.1 to +0.3).
+- **So the gain in E9a comes from varied rulebooks.** This removes the limit stated in E9 and E9a. The contrast sets, which were this project's own idea for the training data, are not what makes it work.
+  They are still needed in the **test**, where they show whether a model reacts to the edit.
+- **Insurance is a loose end.** Without sets it is 6.7 points lower (range -12.3 to -1.0). That range covers the choice of test sets, not training luck, and the single runs overlap (51, 50, 65 against
+  59, 65, 62). It may mean sets help a little in new areas. Three runs can't show it, and no pass line was set for it.
+- The confound in D32 still applies: this condition has three times as many unrelated rulebooks and requests, which could hide a small benefit from sets.
+- Training luck was larger here: the three runs spread over 16 points, mostly on missing facts (33.7, 40.6 and 63.4%). Many-rulebook runs spread over 6.
